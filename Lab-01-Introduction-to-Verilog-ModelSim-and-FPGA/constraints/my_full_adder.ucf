@@ -1,0 +1,8 @@
+
+# PlanAhead Generated physical constraints 
+
+NET "CARRY" LOC = J14;
+NET "SUM" LOC = J15;
+NET "A" LOC = K18;
+NET "B" LOC = H18;
+NET "C" LOC = G18;
