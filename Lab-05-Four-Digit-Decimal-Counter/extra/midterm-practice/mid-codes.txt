@@ -1,0 +1,261 @@
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: 
+// 
+// Create Date:    09:57:21 04/08/2026 
+// Design Name: 
+// Module Name:    top_module 
+// Project Name: 
+// Target Devices: 
+// Tool versions: 
+// Description: 
+//
+// Dependencies: 
+//
+// Revision: 
+// Revision 0.01 - File Created
+// Additional Comments: 
+//
+//////////////////////////////////////////////////////////////////////////////////
+`timescale 1ns / 1ps
+
+module top_module(
+    input clk,          // 50 MHz
+    input rst,
+    output led,
+    output [3:0] an,
+    output [6:0] seg
+);
+
+    wire [3:0] counter;
+
+    disp_top_mod D1 (
+        .clk(clk),
+        .rst(rst),
+        .counter(counter),
+        .an(an),
+        .led(led),
+        .seg(seg)
+    );
+
+endmodule
+
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: 
+// 
+// Create Date:    09:36:30 04/08/2026 
+// Design Name: 
+// Module Name:    disp_top_mod 
+// Project Name: 
+// Target Devices: 
+// Tool versions: 
+// Description: 
+//
+// Dependencies: 
+//
+// Revision: 
+// Revision 0.01 - File Created
+// Additional Comments: 
+//
+//////////////////////////////////////////////////////////////////////////////////
+
+`timescale 1ns / 1ps
+
+module disp_top_mod(
+    input wire clk,
+    input wire rst,
+    output reg [3:0] counter,
+    output wire [3:0] an,
+    output reg led,
+    output wire [6:0] seg
+);
+
+    wire slow_clk_1s;
+    wire slow_clk_2s;
+
+
+    CLOCK #(
+        .Count(24999999)
+    ) CLK1 (
+        .clk(clk),
+        .reset(rst),
+        .slow_clk(slow_clk_1s)
+    );
+	 
+    CLOCK #(
+        .Count(49999999)
+    ) CLK2 (
+        .clk(clk),
+        .reset(rst),
+        .slow_clk(slow_clk_2s)
+    );
+
+    bcd_to_7seg DEC (
+        .bcd(counter),
+        .seg(seg)
+    );
+
+    assign an = 4'b1110;  
+    // 1 sec
+    
+    always @(posedge slow_clk_1s or posedge rst) begin
+        if (rst)
+            counter <= 1;
+        else if (counter == 2)
+            counter <= 1;
+        else
+            counter <= counter + 1;
+    end
+
+    // 2 sec
+    always @(posedge slow_clk_2s or posedge rst) begin
+        if (rst)
+            led <= 0;
+        else
+            led <= ~led;
+    end
+
+endmodule
+
+
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: 
+// 
+// Create Date:    09:26:29 04/08/2026 
+// Design Name: 
+// Module Name:    CLOCK_TWOSECONDS 
+// Project Name: 
+// Target Devices: 
+// Tool versions: 
+// Description: 
+//
+// Dependencies: 
+//
+// Revision: 
+// Revision 0.01 - File Created
+// Additional Comments: 
+//
+//////////////////////////////////////////////////////////////////////////////////
+
+module CLOCK #(
+    parameter Count = 49999999
+)(
+    input clk,
+    input reset,
+    output reg slow_clk // i love apples
+);
+
+    reg [31:0] counter;
+
+    always @(posedge clk or posedge reset) begin
+        if (reset) begin
+            counter <= 0;
+            slow_clk <= 0;
+        end
+        else begin
+            if (counter == Count) begin
+                counter <= 0;
+                slow_clk <= ~slow_clk;
+            end
+            else begin
+                counter <= counter + 1;
+            end
+        end
+    end
+
+endmodule
+
+
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: 
+// 
+// Create Date:    09:26:29 04/08/2026 
+// Design Name: 
+// Module Name:    CLOCK_TWOSECONDS 
+// Project Name: 
+// Target Devices: 
+// Tool versions: 
+// Description: 
+//
+// Dependencies: 
+//
+// Revision: 
+// Revision 0.01 - File Created
+// Additional Comments: 
+//
+//////////////////////////////////////////////////////////////////////////////////
+
+module CLOCK #(
+    parameter Count = 49999999
+)(
+    input clk,
+    input reset,
+    output reg slow_clk // i love apples
+);
+
+    reg [31:0] counter;
+
+    always @(posedge clk or posedge reset) begin
+        if (reset) begin
+            counter <= 0;
+            slow_clk <= 0;
+        end
+        else begin
+            if (counter == Count) begin
+                counter <= 0;
+                slow_clk <= ~slow_clk;
+            end
+            else begin
+                counter <= counter + 1;
+            end
+        end
+    end
+
+endmodule
+
+
+module bcd_to_7seg(
+    input [3:0] bcd,
+    output reg [6:0] seg   // a b c d e f g
+);
+
+always @(*) begin
+    case(bcd)
+        4'b0000: seg = 7'b0000001; // 0
+        4'b0001: seg = 7'b1001111; // 1
+        4'b0010: seg = 7'b0010010; // 2
+        4'b0011: seg = 7'b0000110; // 3
+        4'b0100: seg = 7'b1001100; // 4
+        4'b0101: seg = 7'b0100100; // 5
+        4'b0110: seg = 7'b0100000; // 6
+        4'b0111: seg = 7'b0001111; // 7
+        4'b1000: seg = 7'b0000000; // 8
+        4'b1001: seg = 7'b0000100; // 9
+        default: seg = 7'b0110000; // E (Error)
+    endcase
+end
+
+endmodule
+
+# PlanAhead Generated physical constraints 
+
+NET "clk" LOC = B8;
+NET "led" LOC = J14;
+NET "rst" LOC = G18;
+NET "an[3]" LOC = F15;
+NET "an[2]" LOC = C18;
+NET "an[1]" LOC = H17;
+NET "an[0]" LOC = F17;
+NET "seg[6]" LOC = L18;
+NET "seg[5]" LOC = F18;
+NET "seg[4]" LOC = D17;
+NET "seg[3]" LOC = D16;
+NET "seg[2]" LOC = G14;
+NET "seg[1]" LOC = J17;
